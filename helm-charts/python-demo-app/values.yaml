@@ -1,0 +1,32 @@
+replicaCount: 1
+
+nameOverride: ""
+fullnameOverride: ""
+
+image:
+  repository: ghcr.io/adessose/python-demo-app
+  tag: "metrics"
+  # Branch-Tags können bei jedem Push aktualisiert werden.
+  pullPolicy: Always
+  imagePullSecrets: []
+
+containerPort: 8000
+
+service:
+  type: ClusterIP
+  port: 8000
+
+probes:
+  enabled: true
+  path: /healthz
+  initialDelaySeconds: 5
+  periodSeconds: 10
+  timeoutSeconds: 2
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi
