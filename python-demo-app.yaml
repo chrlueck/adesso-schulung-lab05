@@ -1,43 +1,28 @@
-# apps/sample-app.yaml
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: python-demo-app
+  name: python-demo-app           
   namespace: argocd
   labels:
     app: python-demo-app
     team: demo
-  finalizers:
-    - resources-finalizer.argocd.argoproj.io
 spec:
-  
   project: default
-  # 📂 SOURCE: Helm Chart im Git Repo
   source:
     repoURL: https://github.com/chrlueck/adesso-schulung-lab05.git
     targetRevision: main
-    path: helm-charts/python-demo-app      
+    path: helm-charts/python-demo-app
     helm:
       valueFiles:
         - values.yaml
-
-      # Optional: Values direkt überschreiben
-      # parameters:
-      #   - name: replicaCount
-      #     value: "2"
-      #   - name: image.tag
-      #     value: "latest"
-
-  
   destination:
     server: https://kubernetes.default.svc
-    namespace: lab-05
+    namespace: <dein-namespace>
   syncPolicy:
     automated:
-      prune: true              # Entfernt gelöschte Ressourcen
-      selfHeal: true           # Korrigiert manuelle Änderungen
+      prune: true               
+      selfHeal: true            
     syncOptions:
-      - CreateNamespace=true   # Erstellt Namespace automatisch
       - PrunePropagationPolicy=foreground
     retry:
       limit: 5
