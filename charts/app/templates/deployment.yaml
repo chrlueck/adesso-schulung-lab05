@@ -1,0 +1,56 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.name }}
+  labels:
+    app: {{ .Values.name }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  # Nach 2 Minuten ohne Fortschritt gilt der Rollout als gescheitert (Argo CD: Degraded)
+  progressDeadlineSeconds: 120
+  selector:
+    matchLabels:
+      app: {{ .Values.name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.name }}
+      annotations:
+        # Ändert sich eine ConfigMap, ändert sich die Prüfsumme und es starten neue Pods
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+    spec:
+      containers:
+        - name: app
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          command: ["gunicorn", "--chdir", "/code", "--bind", "0.0.0.0:8000", "--workers", "2", "app:app"]
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: {{ .Values.name }}-config
+          env:
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.db.existingSecret }}
+                  key: {{ .Values.db.secretKey }}
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8000
+            periodSeconds: 5
+            timeoutSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8000
+            periodSeconds: 10
+          volumeMounts:
+            - name: code
+              mountPath: /code
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+      volumes:
+        - name: code
+          configMap:
+            name: {{ .Values.name }}-code

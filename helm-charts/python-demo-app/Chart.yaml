@@ -1,6 +1,0 @@
-apiVersion: v2
-name: python-demo-app
-description: Helm Chart für die Python-Demo-App
-type: application
-version: 0.1.0
-appVersion: "1.27"

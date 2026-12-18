@@ -1,0 +1,19 @@
+# Name von StatefulSet, Service und PVC. Die Anwendung erreicht die Datenbank unter diesem Namen.
+name: db
+
+image:
+  repository: docker.io/library/postgres
+  tag: "17"
+
+# Secret mit dem Passwort, kommt aus dem Chart secrets
+existingSecret: db
+secretKey: POSTGRES_PASSWORD
+
+storage: 1Gi
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    memory: 256Mi

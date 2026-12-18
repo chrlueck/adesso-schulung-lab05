@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Values.name }}-init
+  labels:
+    app: {{ .Values.name }}
+data:
+  init.sql: |
+{{ .Files.Get "files/init.sql" | indent 4 }}

@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Values.name }}-config
+  labels:
+    app: {{ .Values.name }}
+data:
+  DB_HOST: {{ .Values.db.host | quote }}
+  DB_NAME: {{ .Values.db.name | quote }}
+  DB_USER: {{ .Values.db.user | quote }}
+  TITEL: {{ .Values.titel | quote }}
+  FARBE: {{ .Values.farbe | quote }}
+  UMGEBUNG: {{ .Release.Namespace | quote }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Values.name }}-code
+  labels:
+    app: {{ .Values.name }}
+data:
+  app.py: |
+{{ .Files.Get "files/app.py" | indent 4 }}

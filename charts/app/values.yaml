@@ -1,0 +1,28 @@
+# Name von Deployment, Service und ConfigMaps
+name: app
+
+replicaCount: 1
+
+# Schulungs-Image mit Python, Flask, gunicorn und psycopg.
+# Der Programmcode kommt aus files/app.py und wird als ConfigMap eingebunden.
+image:
+  repository: ghcr.io/adessose/python-demo-app
+  tag: tasks
+
+titel: Umspannwerke
+farbe: "#00549f"
+
+db:
+  host: db
+  name: postgres
+  user: postgres
+  # Secret mit dem Passwort, kommt aus dem Chart secrets
+  existingSecret: db
+  secretKey: POSTGRES_PASSWORD
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    memory: 256Mi
