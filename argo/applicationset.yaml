@@ -1,0 +1,44 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: lab-05
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions:
+    - missingkey=error
+  generators:
+    - matrix:
+        generators:
+            - git:
+                repoURL:  https://github.com/chrlueck/adesso-schulung-lab05.git
+                revision: HEAD
+                directories:
+                   - path: charts/*
+            - list:
+                elements:
+                - env: dev
+                - env: prod
+  template:
+    metadata:
+      name: "{{ .path.basename }}-{{.env}}"
+    spec:
+      project: default
+      source:
+        repoURL:  https://github.com/chrlueck/adesso-schulung-lab05.git
+        targetRevision: HEAD
+        path: "{{ .path.path }}"
+        helm:
+          valueFiles:
+            - values.yaml
+            - "../../envs/{{.env}}/{{ .path.basename }}.yaml"
+          ignoreMissingValueFiles: true
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: argo-{{.env}}
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true
