@@ -1,5 +1,5 @@
 apiVersion: argoproj.io/v1alpha1
-kind: dblication
+kind: Application
 metadata:
   name: aoa-db
   namespace: argocd
