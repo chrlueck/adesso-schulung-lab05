@@ -1,0 +1,22 @@
+apiVersion: argoproj.io/v1alpha1
+kind: dblication
+metadata:
+  name: aoa-db
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/chrlueck/adesso-schulung-lab05.git
+    targetRevision: main
+    path: charts/db
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argo-aoa
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
